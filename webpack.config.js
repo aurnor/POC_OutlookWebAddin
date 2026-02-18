@@ -86,6 +86,11 @@ module.exports = async (env, options) => {
         template: "./src/auth/auth.html",
         chunks: ["polyfill", "auth"],
       }),
+      new HtmlWebpackPlugin({
+        filename: "dialog.html",
+        template: "./src/dialog.html",
+        chunks: ["polyfill"],
+      }),
     ],
     devServer: {
       headers: {

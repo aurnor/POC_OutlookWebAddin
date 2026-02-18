@@ -35,8 +35,9 @@
   </Rule>
   <DisableEntityHighlighting>false</DisableEntityHighlighting>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
-    <Requirements>
-      <bt:Sets DefaultMinVersion="1.3">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+      <bt:Sets DefaultMinVersion="1.15">
         <bt:Set Name="Mailbox"/>
       </bt:Sets>
     </Requirements>
@@ -62,20 +63,20 @@
                     <bt:Image size="80" resid="Icon.80x80"/>
                   </Icon>
                   <Items>
-                    <!-- Item 1: Show Task Pane -->
-                    <Item id="ShowTaskpaneItem">
-                      <Label resid="TaskpaneButton.Label"/>
+                    <!-- Item 1: Open popup -->
+                    <Item id="OpenPopupItem">
+                      <Label resid="OpenPopup.Label"/>
                       <Supertip>
-                        <Title resid="TaskpaneButton.Label"/>
-                        <Description resid="TaskpaneButton.Tooltip"/>
+                        <Title resid="OpenPopup.Label"/>
+                        <Description resid="OpenPopup.Tooltip"/>
                       </Supertip>
                       <Icon>
                         <bt:Image size="16" resid="Icon.16x16"/>
                         <bt:Image size="32" resid="Icon.32x32"/>
                         <bt:Image size="80" resid="Icon.80x80"/>
                       </Icon>
-                      <Action xsi:type="ShowTaskpane">
-                        <SourceLocation resid="Taskpane.Url"/>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openDialog</FunctionName>
                       </Action>
                     </Item>
                     
@@ -92,13 +93,34 @@
                         <bt:Image size="80" resid="Icon.80x80"/>
                       </Icon>
                       <Action xsi:type="ExecuteFunction">
-                        <FunctionName>action</FunctionName>
+                        <FunctionName>performAction</FunctionName>
                       </Action>
                     </Item>
                   </Items>
                 </Control>
+
+                <!-- Button to display task pane -->
+                <Control xsi:type="Button" id="ShowTaskpaneButton">
+                  <Label resid="TaskpaneButton.Label"/>
+                  <Supertip>
+                    <Title resid="TaskpaneButton.Label"/>
+                    <Description resid="TaskpaneButton.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Taskpane.Url"/>
+                    <!--<SupportsPinning>true</SupportsPinning>-->
+                    <!--<SupportsNoItemContext>true</SupportsNoItemContext>-->
+                    <!-- Enables your add-in to activate on multiple selected messages. -->
+                    <SupportsMultiSelect>true</SupportsMultiSelect>
+                  </Action>
+                </Control>
                 
-                <!-- Record Audio Button (reste séparé) -->
+                <!-- Record Audio Button -->
                 <Control xsi:type="Button" id="RecordAudioButton">
                   <Label resid="RecordAudioButton.Label"/>
                   <Supertip>
@@ -134,15 +156,18 @@
         <bt:String id="GroupLabel" DefaultValue="Contoso Add-in"/>
         <bt:String id="MenuLabel" DefaultValue="Menu Actions"/>
         <bt:String id="TaskpaneButton.Label" DefaultValue="Show Task Pane"/>
+        <bt:String id="OpenPopup.Label" DefaultValue="Open Popup"/>
         <bt:String id="ActionButton.Label" DefaultValue="Perform an action"/>
         <bt:String id="RecordAudioButton.Label" DefaultValue="Record Audio"/>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="MenuTooltip" DefaultValue="Open menu to access task pane or perform an action."/>
-        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Opens a pane displaying all available properties."/>
+        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Opens a task pane, works when multiple emails are selected."/>
+        <bt:String id="OpenPopup.Tooltip" DefaultValue="Opens a popup window."/>
         <bt:String id="ActionButton.Tooltip" DefaultValue="Perform an action when clicked."/>
         <bt:String id="RecordAudioButton.Tooltip" DefaultValue="Start or stop recording audio from microphone. Click once to start, click again to stop and save."/>
       </bt:LongStrings>
     </Resources>
+    </VersionOverrides>
   </VersionOverrides>
 </OfficeApp>

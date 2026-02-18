@@ -18,7 +18,7 @@ let isRecording = false;
  * Shows a notification when the add-in command is executed.
  * @param event {Office.AddinCommands.Event}
  */
-function action(event) {
+function performAction(event) {
     debugger;
   const message = {
     type: Office.MailboxEnums.ItemNotificationMessageType.InformationalMessage,
@@ -27,7 +27,7 @@ function action(event) {
     persistent: true,
   };
 
-  // Show a notification message.
+  //Shows a notification message.
   Office.context.mailbox.item.notificationMessages.replaceAsync(
     "ActionPerformanceNotification",
     message
@@ -36,6 +36,39 @@ function action(event) {
   // Be sure to indicate when the add-in command function is complete.
   event.completed();
 }
+
+/**
+ * Opens a popup window when the corresponding add-in command is executed.
+ */
+async function openDialog(event) {
+    Office.context.ui.displayDialogAsync(
+        window.location.origin + "/dialog.html",
+        { height: 50, width: 40, displayInIframe: false },
+        (result) => {
+            if (result.status === Office.AsyncResultStatus.Succeeded) {
+                const dialog = result.value;
+
+                // Handle message received from dialog (user clicked button)
+                dialog.addEventHandler(Office.EventType.DialogMessageReceived, (arg) => {
+                    // traiter le retour
+                    dialog.close();
+                    event.completed();
+                });
+
+                // Handle dialog closed event (user closed window with X or other means)
+                dialog.addEventHandler(Office.EventType.DialogEventReceived, (arg) => {
+                    // DialogEventReceived fires when dialog is closed by user (e.g., clicking X)
+                    // arg.error is 12006 when user closes the dialog
+                    event.completed();
+                });
+            } else {
+                console.error(result.error);
+                event.completed();
+            }
+        }
+    );
+}
+
 
 /**
  * Starts or stops microphone recording.
@@ -137,5 +170,6 @@ function showNotification(message, icon) {
 }
 
 // Register the functions with Office.
-Office.actions.associate("action", action);
+Office.actions.associate("performAction", performAction);
 Office.actions.associate("recordAudio", recordAudio);
+Office.actions.associate("openDialog", openDialog);

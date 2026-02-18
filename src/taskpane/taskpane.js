@@ -194,11 +194,31 @@ export async function run() {
    * Insert your Outlook code here
    */
 
-  const item = Office.context.mailbox.item;
-  let insertAt = document.getElementById("item-subject");
-  let label = document.createElement("b").appendChild(document.createTextNode("Subject: "));
-  insertAt.appendChild(label);
-  insertAt.appendChild(document.createElement("br"));
-  insertAt.appendChild(document.createTextNode(item.subject));
-  insertAt.appendChild(document.createElement("br"));
+    const item = Office.context.mailbox.item;
+
+    let insertSubjectAt = document.getElementById("item-subject");
+    let subjectLabel = document.createElement("b").appendChild(document.createTextNode("Subject: "));
+    insertSubjectAt.appendChild(subjectLabel);
+    insertSubjectAt.appendChild(document.createElement("br"));
+    insertSubjectAt.appendChild(document.createTextNode(item.subject));
+    insertSubjectAt.appendChild(document.createElement("br"));
+
+
+    let insertBodyAt = document.getElementById("item-body");
+    let bodyLabel = document.createElement("b").appendChild(document.createTextNode("Body: "));
+    insertBodyAt.appendChild(bodyLabel);
+    insertBodyAt.appendChild(document.createElement("br"));
+
+
+    item.body.getAsync(Office.CoercionType.Text, { asyncContext: null }, function(result) {
+        if (result.status === Office.AsyncResultStatus.Succeeded) {
+            insertBodyAt.appendChild(document.createTextNode(result.value));
+        } else {
+            insertBodyAt.appendChild(document.createTextNode("Failed to retrieve email body. Error: " + result.error.message));
+        }
+    });
+      
+    //insertBodyAt.appendChild(document.createTextNode(window.location.origin));
+    insertBodyAt.appendChild(document.createElement("br"));
+
 }

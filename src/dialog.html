@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dialog</title>
+
+    <!-- Office JavaScript API -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+
+      h2 {
+        color: #333;
+        margin-bottom: 20px;
+      }
+
+      .content {
+        text-align: center;
+        max-width: 400px;
+      }
+
+      button {
+        background-color: #0078d4;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-top: 20px;
+      }
+
+      button:hover {
+        background-color: #106ebe;
+      }
+
+      button:active {
+        background-color: #005a9e;
+      }
+    </style>
+  </head>
+
+  <body style="background-color: white;">
+    <div class="content">
+      <h2>Dialog Window</h2>
+      <p>This is a dialog opened from the add-in command.</p>
+      <button id="closeButton">Close Dialog</button>
+    </div>
+
+    <script>
+      Office.onReady(() => {
+        document.getElementById("closeButton").addEventListener("click", () => {
+          // Send a message to the parent window
+          Office.context.ui.messageParent(JSON.stringify({ status: "success" }));
+        });
+      });
+    </script>
+  </body>
+</html>
