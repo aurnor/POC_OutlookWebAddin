@@ -15,7 +15,25 @@ Office.onReady((info) => {
     document.getElementById("app-body").style.display = "flex";
     document.getElementById("run").onclick = run;
     document.getElementById("get-user-info").onclick = getUserInfo;
-    
+
+    // Check if we're in compose mode
+    const item = Office.context.mailbox.item;
+    const isComposeMode = item.itemType === Office.MailboxEnums.ItemType.Message && 
+                          item.displayReplyForm === undefined;
+
+    if (isComposeMode) {
+      // Show compose features, hide read features
+      document.getElementById("compose-features").style.display = "block";
+      //document.getElementById("read-features").style.display = "none";
+
+      // Set up compose mode buttons
+      document.getElementById("insert-text").onclick = insertSampleText;
+    } else {
+      // Show read features, hide compose features
+      document.getElementById("compose-features").style.display = "none";
+      document.getElementById("read-features").style.display = "block";
+    }
+
     // Check if user is already authenticated
     const cachedToken = getCachedToken();
     if (cachedToken) {
@@ -210,15 +228,65 @@ export async function run() {
     insertBodyAt.appendChild(document.createElement("br"));
 
 
-    item.body.getAsync(Office.CoercionType.Text, { asyncContext: null }, function(result) {
+    item.body.getAsync(Office.CoercionType.Text,
+        { bodyMode: Office.MailboxEnums.BodyMode.HostConfig },
+        (result) => {
         if (result.status === Office.AsyncResultStatus.Succeeded) {
             insertBodyAt.appendChild(document.createTextNode(result.value));
         } else {
             insertBodyAt.appendChild(document.createTextNode("Failed to retrieve email body. Error: " + result.error.message));
         }
     });
-      
+
     //insertBodyAt.appendChild(document.createTextNode(window.location.origin));
     insertBodyAt.appendChild(document.createElement("br"));
 
+}
+
+/**
+ * Inserts sample text into the email body (compose mode)
+ */
+function insertSampleText() {
+  const item = Office.context.mailbox.item;
+
+  const sampleText = "Hello,\n\nThis is sample text inserted by the add-in.";
+
+  item.body.setSelectedDataAsync(
+    sampleText,
+    { coercionType: Office.CoercionType.Text },
+    (asyncResult) => {
+      if (asyncResult.status === Office.AsyncResultStatus.Failed) {
+        console.error("Failed to insert text:", asyncResult.error.message);
+        showNotification("Error", "Failed to insert text: " + asyncResult.error.message);
+      } else {
+        console.log("Sample text inserted successfully");
+        showNotification("Success", "Sample text inserted into email body");
+      }
+    }
+  );
+}
+
+
+
+/**
+ * Shows a notification message to the user
+ */
+function showNotification(title, message) {
+  const item = Office.context.mailbox.item;
+
+  // Try to show notification if available
+  if (item.notificationMessages) {
+    item.notificationMessages.replaceAsync(
+      "insert-text-notification",
+      {
+        type: Office.MailboxEnums.ItemNotificationMessageType.InformationalMessage,
+        message: message,
+        icon: "Icon.80x80",
+        persistent: false
+      }
+    );
+  }
+
+  // Also log to console
+  console.log(`${title}: ${message}`);
 }

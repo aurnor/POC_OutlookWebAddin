@@ -169,7 +169,32 @@ function showNotification(message, icon) {
   );
 }
 
+/**
+ * Writes sample text into the current email body.
+ * @param event {Office.AddinCommands.Event}
+ */
+function performWriteAction(event) {
+  const sampleText = "This is a sample text inserted by the Outlook add-in.";
+
+  // Insert the text at the current cursor position in the email body
+  Office.context.mailbox.item.body.setSelectedDataAsync(
+    sampleText,
+    { coercionType: Office.CoercionType.Text },
+    (asyncResult) => {
+      if (asyncResult.status === Office.AsyncResultStatus.Succeeded) {
+        showNotification("Sample text inserted successfully.", "Icon.80x80");
+      } else {
+        showNotification(`Error: ${asyncResult.error.message}`, "Icon.80x80");
+        console.error("Write error:", asyncResult.error);
+      }
+
+      event.completed();
+    }
+  );
+}
+
 // Register the functions with Office.
 Office.actions.associate("performAction", performAction);
 Office.actions.associate("recordAudio", recordAudio);
 Office.actions.associate("openDialog", openDialog);
+Office.actions.associate("performWriteAction", performWriteAction);

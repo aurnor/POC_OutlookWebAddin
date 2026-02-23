@@ -24,14 +24,20 @@
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
-        <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
+        <SourceLocation DefaultValue="https://localhost:3000/taskpane.html" />
         <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
       </DesktopSettings>
     </Form>
   </FormSettings>
   <Permissions>ReadWriteItem</Permissions>
   <Rule xsi:type="RuleCollection" Mode="Or">
     <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
   </Rule>
   <DisableEntityHighlighting>false</DisableEntityHighlighting>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -49,7 +55,7 @@
             <OfficeTab id="TabDefault">
               <Group id="msgReadGroup">
                 <Label resid="GroupLabel"/>
-                
+
                 <!-- Menu déroulant regroupant TaskPane et Action -->
                 <Control xsi:type="Menu" id="MenuControl">
                   <Label resid="MenuLabel"/>
@@ -79,7 +85,7 @@
                         <FunctionName>openDialog</FunctionName>
                       </Action>
                     </Item>
-                    
+
                     <!-- Item 2: Perform Action -->
                     <Item id="ActionItem">
                       <Label resid="ActionButton.Label"/>
@@ -119,7 +125,7 @@
                     <SupportsMultiSelect>true</SupportsMultiSelect>
                   </Action>
                 </Control>
-                
+
                 <!-- Record Audio Button -->
                 <Control xsi:type="Button" id="RecordAudioButton">
                   <Label resid="RecordAudioButton.Label"/>
@@ -134,6 +140,66 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>recordAudio</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+
+          <!-- Compose mode support -->
+          <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="msgComposeGroup">
+                <Label resid="GroupLabel"/>
+
+                <!-- Menu déroulant qui appelle une action qui va écrire dans le mail -->
+                <Control xsi:type="Menu" id="MenuControlCompose">
+                  <Label resid="MenuLabel"/>
+                  <Supertip>
+                    <Title resid="MenuLabel"/>
+                    <Description resid="MenuTooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Items>
+
+                    <!-- Item : Perform Action -->
+                    <Item id="ActionWriteItem">
+                      <Label resid="ActionWrite.Label"/>
+                      <Supertip>
+                        <Title resid="ActionWrite.Label"/>
+                        <Description resid="ActionWrite.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16x16"/>
+                        <bt:Image size="32" resid="Icon.32x32"/>
+                        <bt:Image size="80" resid="Icon.80x80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>performWriteAction</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
+                </Control>
+                
+                
+                <!-- Button to display task pane in compose mode -->
+                <Control xsi:type="Button" id="ShowTaskpaneButtonCompose">
+                  <Label resid="TaskpaneButton.Label"/>
+                  <Supertip>
+                    <Title resid="TaskpaneButton.Label"/>
+                    <Description resid="TaskpaneButtonCompose.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Taskpane.Url"/>
                   </Action>
                 </Control>
               </Group>
@@ -158,13 +224,16 @@
         <bt:String id="TaskpaneButton.Label" DefaultValue="Show Task Pane"/>
         <bt:String id="OpenPopup.Label" DefaultValue="Open Popup"/>
         <bt:String id="ActionButton.Label" DefaultValue="Perform an action"/>
+        <bt:String id="ActionWrite.Label" DefaultValue="Write in email"/>
         <bt:String id="RecordAudioButton.Label" DefaultValue="Record Audio"/>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="MenuTooltip" DefaultValue="Open menu to access task pane or perform an action."/>
         <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Opens a task pane, works when multiple emails are selected."/>
+        <bt:String id="TaskpaneButtonCompose.Tooltip" DefaultValue="Opens a task pane to insert text into your email."/>
         <bt:String id="OpenPopup.Tooltip" DefaultValue="Opens a popup window."/>
         <bt:String id="ActionButton.Tooltip" DefaultValue="Perform an action when clicked."/>
+        <bt:String id="ActionWrite.Tooltip" DefaultValue="Writes predefined text into the email body."/>
         <bt:String id="RecordAudioButton.Tooltip" DefaultValue="Start or stop recording audio from microphone. Click once to start, click again to stop and save."/>
       </bt:LongStrings>
     </Resources>
