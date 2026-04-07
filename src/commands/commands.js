@@ -41,19 +41,51 @@ function performAction(event) {
  * Opens a popup window when the corresponding add-in command is executed.
  */
 async function openDialog(event) {
+
+
+    const item = Office.context.mailbox.item;
+    // Get data from item
+    const payload = {
+      itemId: item.itemId || null,          
+      subject: item.subject || "",
+      from: item.from ? item.from.emailAddress : "",
+      to: (item.to || []).map(r => r.emailAddress),
+      date: item.dateTimeCreated || item.dateTimeReceived || null,
+      itemClass: item.itemClass || ""
+    };
+
+    
+
+
     Office.context.ui.displayDialogAsync(
         window.location.origin + "/dialog.html",
-        { height: 50, width: 40, displayInIframe: false },
+        { height: 50, width: 40, displayInIframe: true },
         (result) => {
             if (result.status === Office.AsyncResultStatus.Succeeded) {
                 const dialog = result.value;
 
+                // When dialog is ready, send the data (wait for a "ready" message from the dialog)
+                const sendPayload = () => dialog.messageChild(JSON.stringify({ type: "itemData", data: payload }));
+
                 // Handle message received from dialog (user clicked button)
                 dialog.addEventHandler(Office.EventType.DialogMessageReceived, (arg) => {
-                    // traiter le retour
-                    dialog.close();
-                    event.completed();
+                  try {
+                    const msg = JSON.parse(arg.message);
+                    if (msg && msg.status === "ready") {
+                      sendPayload();
+                    }
+                    // If the dialog sends a "done" message, we can close and complete
+                    if (msg && msg.status === "done") {
+                      dialog.close();
+                      event.completed();
+                    }
+                  } catch (e) {
+                    // non-JSON messages or other errors
+                  }
                 });
+
+                // Security: send anyway after a short delay if no "ready" message arrives
+                //setTimeout(sendPayload, 300);
 
                 // Handle dialog closed event (user closed window with X or other means)
                 dialog.addEventHandler(Office.EventType.DialogEventReceived, (arg) => {

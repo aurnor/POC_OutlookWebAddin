@@ -56,14 +56,35 @@
     <div class="content">
       <h2>Dialog Window</h2>
       <p>This is a dialog opened from the add-in command.</p>
+      <p><div id="app"></div></p>
       <button id="closeButton">Close Dialog</button>
     </div>
 
     <script>
       Office.onReady(() => {
+        Office.context.ui.addHandlerAsync(Office.EventType.DialogParentMessageReceived, (arg) => {
+          try {
+            // Get data from client
+            const msg = JSON.parse(arg.message);
+            if (msg.type === "itemData") {
+              const data = msg.data;
+              // Fill UI with data
+              document.getElementById("app").textContent =
+                "Sujet: " + data.subject + " | From: " + data.from;
+            }
+          } catch (e) {
+            console.error("Dialog receive error:", e);
+          }
+
+        });
+
+        // Tell the parent that the dialog is ready to receive data
+        Office.context.ui.messageParent(JSON.stringify({ status: "ready" }));
+      
+
         document.getElementById("closeButton").addEventListener("click", () => {
-          // Send a message to the parent window
-          Office.context.ui.messageParent(JSON.stringify({ status: "success" }));
+          // Send a message to the parent window whezn closing, so it can complete the command
+          Office.context.ui.messageParent(JSON.stringify({ status: "done" }));
         });
       });
     </script>
