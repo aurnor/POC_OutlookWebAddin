@@ -57,6 +57,7 @@
       <h2>Dialog Window</h2>
       <p>This is a dialog opened from the add-in command.</p>
       <p><div id="app"></div></p>
+      <button id="openBrowser">Open Browser Window</button>
       <button id="closeButton">Close Dialog</button>
     </div>
 
@@ -69,7 +70,7 @@
             if (msg.type === "itemData") {
               const data = msg.data;
               // Fill UI with data
-              document.getElementById("app").textContent =
+              document.getElementById("app").textContent = 
                 "Sujet: " + data.subject + " | From: " + data.from;
             }
           } catch (e) {
@@ -78,15 +79,42 @@
 
         });
 
+        console.log("host", Office.context.diagnostics.host);
+        console.log("platform", Office.context.diagnostics.platform);
+        console.log("version", Office.context.diagnostics.version);
+        console.log("Browser API supported:", Office.context.requirements.isSetSupported('OpenBrowserWindowApi', '1.1'));
+
         // Tell the parent that the dialog is ready to receive data
         Office.context.ui.messageParent(JSON.stringify({ status: "ready" }));
       
+      
+        document.getElementById("openBrowser").addEventListener("click", async () => {
+       
+          if (Office.context.ui.openBrowserWindow === undefined) {
+            console.log("Opening external URL using window.open");
+            var newWindow = window.open("about:blank?unfiltered", "_blank");
+            newWindow.location.href = "https://www.bing.com";
+          } 
+          else {
+            console.log("Opening external URL using Office openBrowserWindow");
+            Office.context.ui.openBrowserWindow("https://www.microsoft.com");
+          }
+        });
+        
+
 
         document.getElementById("closeButton").addEventListener("click", () => {
           // Send a message to the parent window whezn closing, so it can complete the command
           Office.context.ui.messageParent(JSON.stringify({ status: "done" }));
         });
       });
+
+
+
+          
+
+
+
     </script>
   </body>
 </html>

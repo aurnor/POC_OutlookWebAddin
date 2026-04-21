@@ -55,8 +55,6 @@ async function openDialog(event) {
     };
 
     
-
-
     Office.context.ui.displayDialogAsync(
         window.location.origin + "/dialog.html",
         { height: 50, width: 40, displayInIframe: true },
@@ -76,13 +74,14 @@ async function openDialog(event) {
                     }
                     // If the dialog sends a "done" message, we can close and complete
                     if (msg && msg.status === "done") {
+                      
                       dialog.close();
+                      
                       event.completed();
+
                     }
                   } catch (e) {
-                    // non-JSON messages or other errors
-                  }
-                });
+                    // non-JSON messages or oth
 
                 // Security: send anyway after a short delay if no "ready" message arrives
                 //setTimeout(sendPayload, 300);
