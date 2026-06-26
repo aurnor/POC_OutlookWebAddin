@@ -81,7 +81,10 @@ async function openDialog(event) {
 
                     }
                   } catch (e) {
-                    // non-JSON messages or oth
+                    // non-JSON messages or other errors
+                    console.error("Error parsing dialog message:", e);
+                  }
+                });
 
                 // Security: send anyway after a short delay if no "ready" message arrives
                 //setTimeout(sendPayload, 300);

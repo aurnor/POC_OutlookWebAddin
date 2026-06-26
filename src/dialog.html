@@ -104,7 +104,7 @@
 
 
         document.getElementById("closeButton").addEventListener("click", () => {
-          // Send a message to the parent window whezn closing, so it can complete the command
+          // Send a message to the parent window when closing, so it can complete the command
           Office.context.ui.messageParent(JSON.stringify({ status: "done" }));
         });
       });
