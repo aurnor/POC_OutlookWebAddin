@@ -3,7 +3,7 @@
  * See LICENSE in the project root for license information.
  */
 
-/* global document, Office */
+/* global document, Office, DOMParser */
 
 let dialog;
 let userAccount = null;
@@ -15,6 +15,7 @@ Office.onReady((info) => {
     document.getElementById("app-body").style.display = "flex";
     document.getElementById("run").onclick = run;
     document.getElementById("get-user-info").onclick = getUserInfo;
+    document.getElementById("get-department").onclick = getDepartment;
 
     // Check if we're in compose mode
     const item = Office.context.mailbox.item;
@@ -207,40 +208,112 @@ async function getUserInfo() {
   }
 }
 
-export async function run() {
-  /**
-   * Insert your Outlook code here
-   */
+/**
+ * Calls the EWS ResolveNames operation for the current user and displays the
+ * resolved Department. ReturnFullContactData is set so the contact details
+ * (including Department) are included in the response.
+ */
+function getDepartment(event) {
+  if (event) {
+    event.preventDefault();
+  }
 
-    const item = Office.context.mailbox.item;
+  const departmentInfo = document.getElementById("department-info");
+  departmentInfo.innerHTML = "<p>Resolving names via EWS...</p>";
 
-    let insertSubjectAt = document.getElementById("item-subject");
-    let subjectLabel = document.createElement("b").appendChild(document.createTextNode("Subject: "));
-    insertSubjectAt.appendChild(subjectLabel);
-    insertSubjectAt.appendChild(document.createElement("br"));
-    insertSubjectAt.appendChild(document.createTextNode(item.subject));
-    insertSubjectAt.appendChild(document.createElement("br"));
+  const userEmail = Office.context.mailbox.userProfile.emailAddress;
+  const ewsRequest = buildResolveNamesRequest(userEmail);
 
+  Office.context.mailbox.makeEwsRequestAsync(ewsRequest, (asyncResult) => {
+    if (asyncResult.status === Office.AsyncResultStatus.Failed) {
+      console.error("EWS request failed:", asyncResult.error.message);
+      departmentInfo.innerHTML = `<p style='color: red;'>EWS request failed: ${asyncResult.error.message}</p>`;
+      return;
+    }
 
-    let insertBodyAt = document.getElementById("item-body");
-    let bodyLabel = document.createElement("b").appendChild(document.createTextNode("Body: "));
-    insertBodyAt.appendChild(bodyLabel);
-    insertBodyAt.appendChild(document.createElement("br"));
+    const department = parseDepartmentFromResponse(asyncResult.value);
+    if (department) {
+      departmentInfo.innerHTML = `
+        <div style="text-align: left; padding: 10px; background: #f3f2f1; border-radius: 4px;">
+          <p><b>User:</b> ${userEmail}</p>
+          <p><b>Department:</b> ${department}</p>
+        </div>
+      `;
+    } else {
+      departmentInfo.innerHTML = "<p style='color: red;'>Department not found in the EWS response.</p>";
+    }
+  });
+}
 
+/**
+ * Builds the SOAP XML for the EWS ResolveNames operation.
+ * ReturnFullContactData="true" ensures the Department (and other contact
+ * details) are returned for the resolved user.
+ */
+function buildResolveNamesRequest(emailAddress) {
+  return `<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+               xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types">
+  <soap:Header>
+    <t:RequestServerVersion Version="Exchange2013" />
+  </soap:Header>
+  <soap:Body>
+    <m:ResolveNames xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages"
+                    ReturnFullContactData="true">
+      <m:UnresolvedEntry>${emailAddress}</m:UnresolvedEntry>
+    </m:ResolveNames>
+  </soap:Body>
+</soap:Envelope>`;
+}
 
-    item.body.getAsync(Office.CoercionType.Text,
-        { bodyMode: Office.MailboxEnums.BodyMode.HostConfig },
-        (result) => {
-        if (result.status === Office.AsyncResultStatus.Succeeded) {
-            insertBodyAt.appendChild(document.createTextNode(result.value));
-        } else {
-            insertBodyAt.appendChild(document.createTextNode("Failed to retrieve email body. Error: " + result.error.message));
-        }
+/**
+ * Parses the Department value from an EWS ResolveNames SOAP response.
+ */
+function parseDepartmentFromResponse(xmlResponse) {
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlResponse, "text/xml");
+
+    const typesNamespace = "http://schemas.microsoft.com/exchange/services/2006/types";
+    const departmentNodes = xmlDoc.getElementsByTagNameNS(typesNamespace, "Department");
+
+    if (departmentNodes && departmentNodes.length > 0) {
+      return departmentNodes[0].textContent;
+    }
+    return null;
+  } catch (error) {
+    console.error("Error parsing EWS response:", error);
+    return null;
+  }
+}
+
+export function run() {
+  const subjectContainer = document.getElementById("item-subject");
+  document.getElementById("item-body").replaceChildren();
+
+  const displaySubjects = (subjects) => {
+    subjectContainer.replaceChildren();
+
+    const subjectLabel = document.createElement("b");
+    subjectLabel.textContent = subjects.length > 1 ? "Subjects:" : "Subject:";
+    subjectContainer.appendChild(subjectLabel);
+
+    subjects.forEach((subject) => {
+      subjectContainer.appendChild(document.createElement("br"));
+      subjectContainer.appendChild(document.createTextNode(subject || "(No subject)"));
     });
+  };
 
-    //insertBodyAt.appendChild(document.createTextNode(window.location.origin));
-    insertBodyAt.appendChild(document.createElement("br"));
+  Office.context.mailbox.getSelectedItemsAsync((result) => {
+    if (result.status === Office.AsyncResultStatus.Succeeded && result.value.length > 0) {
+      displaySubjects(result.value.map((item) => item.subject));
+      return;
+    }
 
+    displaySubjects([Office.context.mailbox.item.subject]);
+  });
 }
 
 /**
